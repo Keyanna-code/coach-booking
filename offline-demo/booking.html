@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-82jFQyiCTHAIOSiilwvtjcS6x26OdLx10Wwbiby5yhY='; style-src 'sha256-7BR6GF3iyDLaMxmFitFRDj/dIxYAyKjQ2o3pJLPW4HQ='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types app-html">
+<meta name="referrer" content="no-referrer">
+<title>Coach Booking</title>
+<style>
+:root{
+  --bg:#0e1014;--card:#171a21;--card2:#1f232c;--line:#2a2f3a;
+  --text:#eef1f5;--muted:#9aa3b2;--accent:#ff6b2c;--accent-ink:#1a0d06;
+  --ok:#3ecf8e;--warn:#f5b041;--bad:#ef5b5b;--wa:#25d366;--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 110px}
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:800;letter-spacing:.3px}
+.logo span{color:var(--accent)}
+.switch{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:6px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:13px}
+.switch button.on{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack>*+*{margin-top:12px}
+.hero{display:flex;gap:14px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ffb36b);display:grid;place-items:center;font-weight:800;color:var(--accent-ink);font-size:20px;flex:none}
+.avatar.sm{width:42px;height:42px;font-size:15px}
+.hero h1{font-size:18px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.center{text-align:center}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt18{margin-top:18px}
+h2{font-size:17px;margin:20px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.steps{display:flex;gap:6px;margin:16px 0 4px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.svc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.svc:hover{border-color:#3a4050}
+.svc .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
+.svc .grow{flex:1}
+.price{font-weight:700}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.day{flex:none;width:58px;padding:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:center}
+.day b{display:block;font-size:18px}
+.day small{display:block;font-size:11px;color:var(--muted)}
+.day.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.day.on small{color:var(--accent-ink)}
+.day[disabled]{opacity:.35;cursor:not-allowed}
+.day .dot{display:block;width:5px;height:5px;border-radius:50%;margin:3px auto 0;background:transparent}
+.day .dot.has{background:var(--accent)}
+.day.on .dot.has{background:var(--accent-ink)}
+.dayhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.slot.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.slot[disabled]{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#062b14}
+.btn.block{width:100%}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.back{border:0;background:none;color:var(--muted);padding:6px 0;font-weight:600}
+.success{text-align:center;padding:26px 16px}
+.success h2{margin:0}
+.big{font-size:48px;text-align:center}
+.bk{display:flex;gap:12px}
+.bk .time{width:64px;flex:none;font-weight:800}
+.bk .time small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.bk .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.chip.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+.chip.bad{background:rgba(239,91,91,.15);color:var(--bad)}
+.chip.warn{background:rgba(245,176,65,.15);color:var(--warn)}
+.chip.acc{background:rgba(255,107,44,.15);color:var(--accent)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,20,.96);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.nav .in{max-width:520px;margin:0 auto;display:flex}
+.nav button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;padding:4px 0;position:relative}
+.nav button .i{display:block;font-size:20px;line-height:1.3}
+.nav button.on{color:var(--accent)}
+.badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tile b{display:block;font-size:24px}
+.tile b.txt{font-size:16px;margin-top:6px}
+.good{color:var(--ok)}.badc{color:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:8px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars span{display:block;background:var(--accent);border-radius:6px 6px 2px 2px;margin-bottom:4px;min-height:3px;height:0}
+.hrs{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center}
+.hrs select{padding:8px}
+.span2{grid-column:span 2}
+.tog{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);margin:0}
+.tog input{width:18px;height:18px;accent-color:var(--accent)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+.pill button{border:0;background:none;color:var(--muted);padding:0}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+.note{border-left:3px solid var(--accent);background:var(--card2);padding:10px 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b3b25;color:#e6ffef;border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:14px}
+.lock{max-width:360px;margin:30px auto 0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p>This booking page needs JavaScript.</p></noscript>
+<script>
+"use strict";
+(() => {
+/* ============ CONFIG: edit these for the coach ============
+   After editing ANYTHING inside <script> or <style>, run:  python update-csp.py booking.html
+   (the security policy only allows the exact code it was built for)                     */
+const CONFIG = Object.freeze({
+  coachName: "Coach Name",
+  coachFirst: "Coach",
+  initials: "CN",
+  brand: "Your Clinic",
+  tagline: "Athletic Training · Sports Rehab · Injury Prevention",
+  coachWhatsApp: "96100000000", // placeholder: put the coach's real WhatsApp number here
+  currency: "$",
+});
+// Sample services and prices: confirm the real ones with the coach
+const SERVICES = Object.freeze([
+  {id:"assess",  name:"Injury Assessment",     mins:60, price:40, icon:"🩺", desc:"First visit: evaluation + recovery plan"},
+  {id:"rehab",   name:"Rehab Session",         mins:60, price:30, icon:"🦵", desc:"Guided sports rehabilitation"},
+  {id:"pt",      name:"Athletic Training",     mins:60, price:30, icon:"🏀", desc:"Strength, speed & injury prevention"},
+  {id:"virtual", name:"Virtual Coaching Call", mins:30, price:20, icon:"💻", desc:"Online check-in by video call"},
+].map(Object.freeze));
+/* ========================================================= */
+
+/* ---------- security settings ---------- */
+const KEY = "coach-booking-booking-v2", PIN_KEY = "coach-booking-pin-v1", RL_KEY = "coach-booking-rl-v1";
+const LIMITS = Object.freeze({
+  name: 60, notes: 300, template: 600, waText: 1500, storageChars: 2e6,
+  bookings: 5000, blocked: 366, perPhoneUpcoming: 4, perDeviceHour: 5, bookAheadDays: 21,
+  idleLockMs: 10 * 60e3, pinFreeTries: 5, pinIterations: 210000,
+});
+const RX = Object.freeze({
+  id: /^[a-z0-9]{6,40}$/,
+  date: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
+  time: /^([01]\d|2[0-3]):[03]0$/,
+  name: /^[\p{L}\p{M}][\p{L}\p{M} .'\-]{1,59}$/u,
+  pin: /^\d{4,8}$/,
+  b64: /^[A-Za-z0-9+/]+={0,2}$/,
+});
+const STATUSES = Object.freeze(["confirmed","attended","noshow","cancelled"]);
+const TABS = Object.freeze(["schedule","reminders","insights","settings"]);
+const COACH_ACTIONS = new Set(["tab","sched-day","book-for-client","remind","status","block","unblock","reset","lock"]);
+
+/* ---------- anti-clickjacking: refuse to run inside someone else's frame ---------- */
+if (window.top !== window.self) {
+  document.getElementById("app").textContent = "For your security, open this page directly.";
+  return;
+}
+
+/* ---------- escape-by-default HTML templating ----------
+   Every ${value} is HTML-escaped unless it is itself built with html``.
+   Only mount() writes HTML to the page, and only through the Trusted Types policy,
+   so a raw string can never reach innerHTML.                                       */
+const ttPolicy = (window.trustedTypes && window.trustedTypes.createPolicy)
+  ? window.trustedTypes.createPolicy("app-html", {createHTML: s => s}) : null;
+class SafeHTML { constructor(s){ this.s = s; Object.freeze(this); } }
+const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;","=":"&#61;"};
+const esc = v => String(v).replace(/[&<>"'`=]/g, c => ESC[c]);
+function part(v){
+  if (v instanceof SafeHTML) return v.s;
+  if (Array.isArray(v)) return v.map(part).join("");
+  if (v === null || v === undefined || v === false) return "";
+  return esc(v);
+}
+function html(strings, ...vals){
+  let out = strings[0];
+  for (let i = 0; i < vals.length; i++) out += part(vals[i]) + strings[i + 1];
+  return new SafeHTML(out);
+}
+const FLAGS = new Set(["disabled","selected","checked"]);
+const flag = (cond, name) => { if (!FLAGS.has(name)) throw new Error("bad flag"); return cond ? new SafeHTML(name) : ""; };
+function mount(el, safe){
+  if (!(safe instanceof SafeHTML)) throw new TypeError("Refusing to render unescaped HTML");
+  el.innerHTML = ttPolicy ? ttPolicy.createHTML(safe.s) : safe.s;
+}
+
+/* ---------- input cleaning ---------- */
+// control chars, zero-width chars, bidi overrides (used to disguise text), and angle brackets
+const BAD_CHARS = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F​-‏‪-‮⁠-⁩﻿<>]/g;
+function clean(v, max, multiline = false){
+  let s = String(v ?? "").slice(0, max * 4).normalize("NFKC");
+  s = multiline ? s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n") : s.replace(/[\r\n]+/g, " ");
+  return s.replace(BAD_CHARS, "").replace(/[ \t]{2,}/g, " ").trim().slice(0, max);
+}
+function normPhone(p){
+  let d = String(p ?? "").slice(0, 40).replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("961")) return d.slice(0, 15);
+  if (d.startsWith("0")) d = d.slice(1);
+  if (d.length && d.length <= 8) return "961" + d;
+  return d.slice(0, 15);
+}
+const validPhone = d => /^961\d{7,8}$/.test(d) || (!d.startsWith("961") && /^[1-9]\d{9,14}$/.test(d));
+const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(String(text).slice(0, LIMITS.waText))}`;
+
+/* ---------- dates ---------- */
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOWL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const toMin = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+const toTime = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const fmtTime = t => { let [h,m] = t.split(":").map(Number); const ap = h<12?"AM":"PM"; h = h%12||12; return `${h}:${pad(m)} ${ap}`; };
+const fmtDay = s => { const d = parseYmd(s); return `${DOWL[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`; };
+const svc = id => SERVICES.find(s => s.id === id) || SERVICES[0];
+const startOf = b => { const d = parseYmd(b.date); const m = toMin(b.time); d.setHours(Math.floor(m/60), m%60, 0, 0); return d; };
+const money = n => CONFIG.currency + n;
+const uid = () => { const a = new Uint32Array(3); crypto.getRandomValues(a); return Array.from(a, n => n.toString(36)).join("").padEnd(8, "0").slice(0, 24); };
+
+/* ---------- storage (everything read back is treated as untrusted) ---------- */
+function readJSON(k){
+  try { const s = localStorage.getItem(k); if (!s || s.length > LIMITS.storageChars) return null; return JSON.parse(s); }
+  catch (e) { return null; }
+}
+function writeJSON(k, v){
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { toast("Couldn't save: storage is full or blocked"); return false; }
+}
+
+let db;
+function defaults(){
+  return {
+    hours: {0:null, 1:[8,20], 2:[8,20], 3:[8,20], 4:[8,20], 5:[8,20], 6:[9,15]},
+    blocked: [],
+    template: "Hi {name} 👋 Quick reminder: your {service} with Coach {coach} is {when} at {time}.\n\nReply 1 to confirm ✅ or 2 to reschedule 🔄",
+    bookings: [],
+  };
+}
+function cleanBooking(b){
+  if (!b || typeof b !== "object") return null;
+  if (typeof b.id !== "string" || !RX.id.test(b.id)) return null;
+  if (typeof b.date !== "string" || !RX.date.test(b.date)) return null;
+  if (typeof b.time !== "string" || !RX.time.test(b.time)) return null;
+  if (!SERVICES.some(s => s.id === b.serviceId) || !STATUSES.includes(b.status)) return null;
+  const name = clean(b.clientName, LIMITS.name);
+  const phone = normPhone(b.clientPhone);
+  if (!RX.name.test(name) || !validPhone(phone)) return null;
+  return {id:b.id, serviceId:b.serviceId, date:b.date, time:b.time, clientName:name, clientPhone:phone,
+          notes:clean(b.notes, LIMITS.notes, true), status:b.status, reminded:b.reminded === true,
+          isNew:b.isNew === true, createdAt:Number.isFinite(b.createdAt) ? b.createdAt : 0};
+}
+function sanitizeDb(raw){
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const hours = {};
+  for (let i = 0; i < 7; i++) {
+    const h = raw.hours && typeof raw.hours === "object" ? raw.hours[i] : null;
+    hours[i] = Array.isArray(h) && h.length === 2 && Number.isInteger(h[0]) && Number.isInteger(h[1]) &&
+               h[0] >= 6 && h[1] <= 22 && h[0] < h[1] ? [h[0], h[1]] : null;
+  }
+  const blocked = (Array.isArray(raw.blocked) ? raw.blocked : [])
+    .filter(x => typeof x === "string" && RX.date.test(x)).slice(0, LIMITS.blocked);
+  const tpl = typeof raw.template === "string" ? clean(raw.template, LIMITS.template, true) : "";
+  const seen = new Set();
+  const bookings = (Array.isArray(raw.bookings) ? raw.bookings : []).slice(0, LIMITS.bookings)
+    .map(cleanBooking).filter(b => b && !seen.has(b.id) && seen.add(b.id));
+  return {hours, blocked:[...new Set(blocked)], template: tpl || defaults().template, bookings};
+}
+function save(){ writeJSON(KEY, db); }
+function load(){
+  try { localStorage.removeItem("coach-booking-booking-v1"); } catch (e) {}
+  const s = sanitizeDb(readJSON(KEY));
+  if (s) { db = s; save(); return; }
+  db = defaults(); seed(); save();
+}
+
+const isOpen = date => RX.date.test(date) && !!db.hours[parseYmd(date).getDay()] && !db.blocked.includes(date);
+const overlaps = (date, t, mins) => db.bookings.some(b =>
+  b.date === date && b.status !== "cancelled" && t < toMin(b.time) + svc(b.serviceId).mins && t + mins > toMin(b.time));
+const bookableDates = () => { const a = []; for (let i = 0; i < LIMITS.bookAheadDays; i++) a.push(ymd(addDays(new Date(), i))); return a; };
+
+function seed(){
+  const people = [["Karim Haddad","70111001"],["Maya Khoury","71222002"],["Rami Saad","76333003"],["Lea Nassar","03444004"],
+                  ["Georges Aoun","70555005"],["Nour Fares","81666006"],["Elie Mansour","71777007"],["Yara Chahine","76888008"]];
+  const plan = [[-6,"09:00","rehab",0],[-6,"17:00","pt",1],[-5,"10:00","assess",2],[-4,"18:00","pt",3],[-3,"08:00","rehab",4,"noshow"],
+                [-3,"16:00","virtual",5],[-2,"11:00","rehab",0],[-1,"17:30","pt",6],[-1,"13:00","rehab",7],[-8,"10:00","pt",2,"noshow"],
+                [0,"09:00","rehab",1],[0,"18:00","pt",2],[1,"11:00","assess",3],[1,"13:00","rehab",4],[1,"16:00","pt",5],
+                [2,"10:00","virtual",6],[2,"18:30","rehab",0],[3,"16:00","pt",7],[4,"09:00","rehab",1],[5,"17:00","pt",3]];
+  const now = new Date();
+  plan.forEach(([off,time,sid,pi,st], i) => {
+    let d = addDays(now, off), g = 0;
+    while ((!db.hours[d.getDay()]) && g++ < 7) d = addDays(d, off < 0 ? -1 : 1);
+    const date = ymd(d), [o,c] = db.hours[d.getDay()], m = svc(sid).mins;
+    const t = Math.min(Math.max(toMin(time), o*60), c*60 - m);
+    if (overlaps(date, t, m)) return;
+    const b = {id:uid(), serviceId:sid, date, time:toTime(t), clientName:people[pi][0], clientPhone:normPhone(people[pi][1]),
+               notes:"", status:"confirmed", reminded:false, isNew:false, createdAt:Date.now()};
+    const s = startOf(b);
+    if (s < now) b.status = st || "attended";
+    else if (s - now < 24*3600e3 && i % 2 === 0) b.reminded = true;
+    db.bookings.push(b);
+  });
+}
+
+function slotsFor(date, mins){
+  if (!isOpen(date)) return [];
+  const [o,c] = db.hours[parseYmd(date).getDay()];
+  const now = new Date(), today = date === ymd(now), nowMin = now.getHours()*60 + now.getMinutes();
+  const out = [];
+  for (let t = o*60; t + mins <= c*60; t += 30) {
+    if (today && t <= nowMin + 60) continue;
+    out.push({time:toTime(t), free:!overlaps(date, t, mins)});
+  }
+  return out;
+}
+
+function whenWord(date){
+  const t = ymd(new Date()), tm = ymd(addDays(new Date(),1));
+  return date === t ? "today" : date === tm ? "tomorrow" : "on " + fmtDay(date);
+}
+function reminderText(b){
+  // template is plain text; it only ever goes into a WhatsApp URL (encoded) or escaped HTML
+  return db.template
+    .replaceAll("{name}", b.clientName.split(" ")[0])
+    .replaceAll("{service}", svc(b.serviceId).name)
+    .replaceAll("{coach}", CONFIG.coachFirst)
+    .replaceAll("{when}", whenWord(b.date))
+    .replaceAll("{day}", fmtDay(b.date))
+    .replaceAll("{time}", fmtTime(b.time));
+}
+function remindersDue(){
+  const now = new Date();
+  return db.bookings.filter(b => b.status === "confirmed" && startOf(b) > now && startOf(b) - now < 48*3600e3)
+    .sort((a,b) => startOf(a) - startOf(b));
+}
+
+/* ---------- coach PIN (PBKDF2-hashed, never stored in plain text) ---------- */
+const hasCrypto = !!(window.crypto && crypto.subtle && window.isSecureContext !== false);
+const b64 = u => btoa(String.fromCharCode(...u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hashPin(pin, salt){
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2", salt, iterations:LIMITS.pinIterations, hash:"SHA-256"}, key, 256);
+  return b64(new Uint8Array(bits));
+}
+function pinRecord(){
+  const r = readJSON(PIN_KEY);
+  if (!r || typeof r !== "object" || typeof r.salt !== "string" || typeof r.hash !== "string") return null;
+  if (!RX.b64.test(r.salt) || !RX.b64.test(r.hash) || r.hash.length !== 44) return null;
+  return {salt:r.salt, hash:r.hash, fails:Number.isInteger(r.fails) && r.fails >= 0 ? r.fails : 0,
+          until:Number.isFinite(r.until) ? r.until : 0};
+}
+function sameStr(a, b){ if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; }
+async function setPin(){
+  const p1 = document.getElementById("pin1")?.value || "", p2 = document.getElementById("pin2")?.value || "";
+  if (!RX.pin.test(p1)) return toast("PIN must be 4–8 digits");
+  if (/^(\d)\1+$/.test(p1) || "0123456789".includes(p1) || "9876543210".includes(p1)) return toast("Too easy to guess. Pick another PIN");
+  if (p1 !== p2) return toast("The two PINs don't match");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  writeJSON(PIN_KEY, {salt:b64(salt), hash:await hashPin(p1, salt), fails:0, until:0});
+  ui.unlocked = true; toast("PIN saved. Coach area unlocked"); render();
+}
+async function unlock(){
+  const rec = pinRecord(); if (!rec) return render();
+  if (rec.until > Date.now()) return toast("Locked. Wait for the timer");
+  const pin = document.getElementById("pin")?.value || "";
+  const ok = RX.pin.test(pin) && sameStr(await hashPin(pin, unb64(rec.salt)), rec.hash);
+  if (ok) { rec.fails = 0; rec.until = 0; ui.unlocked = true; toast("Welcome back, Coach"); }
+  else {
+    rec.fails++;
+    if (rec.fails >= LIMITS.pinFreeTries) rec.until = Date.now() + Math.min(3600e3, 60e3 * 2 ** (rec.fails - LIMITS.pinFreeTries));
+    toast("Wrong PIN");
+  }
+  writeJSON(PIN_KEY, rec); render();
+}
+
+/* ---------- device rate limit for bookings ---------- */
+function rateOk(){
+  const now = Date.now();
+  let arr = readJSON(RL_KEY);
+  arr = Array.isArray(arr) ? arr.filter(t => Number.isFinite(t) && now - t < 3600e3 && t <= now) : [];
+  if (arr.length >= LIMITS.perDeviceHour) return false;
+  arr.push(now); writeJSON(RL_KEY, arr); return true;
+}
+
+/* ---------- UI state ---------- */
+const ui = {view:"client", step:1, sel:{}, tab:"schedule", day:"", last:null, unlocked:false};
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = String(msg); // textContent never parses HTML
+  t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function render(){
+  const app = document.getElementById("app");
+  const parts = CONFIG.brand.split(" ");
+  mount(app, html`
+    <div class="topbar">
+      <div class="logo">${parts[0]}<span>${parts.slice(1).join(" ")}</span></div>
+      <div class="switch">
+        <button data-a="view" data-v="client" class="${ui.view==="client"?"on":""}">Client</button>
+        <button data-a="view" data-v="coach" class="${ui.view==="coach"?"on":""}">Coach${ui.view==="coach" && !ui.unlocked ? " 🔒" : ""}</button>
+      </div>
+    </div>
+    ${ui.view === "client" ? renderClient() : (ui.unlocked ? renderCoach() : renderLock())}`);
+  app.querySelectorAll(".bars span[data-h]").forEach(el => {
+    const h = Math.min(100, Math.max(0, Number(el.dataset.h) || 0));
+    el.style.height = h + "%"; // CSSOM, allowed by the CSP (no inline style attributes)
+  });
+  const on = app.querySelector(".day.on"); if (on) on.scrollIntoView({inline:"center", block:"nearest"});
+  const pinBox = app.querySelector("#pin, #pin1"); if (pinBox) pinBox.focus();
+}
+
+/* ---------- client side ---------- */
+function renderClient(){
+  const s = ui.sel;
+  const steps = html`<div class="steps">${[1,2,3].map(n => html`<i class="${ui.step>=n?"on":""}"></i>`)}</div>`;
+  if (ui.step === 1) {
+    return html`
+      <div class="card hero">
+        <div class="avatar">${CONFIG.initials}</div>
+        <div><h1>${CONFIG.coachName}</h1><div class="muted small">${CONFIG.tagline}</div></div>
+      </div>
+      ${steps}
+      <h2>What would you like to book?</h2>
+      <div class="stack">${SERVICES.map(v => html`
+        <button class="svc" data-a="pick-svc" data-v="${v.id}">
+          <div class="ic">${v.icon}</div>
+          <div class="grow"><b>${v.name}</b><div class="muted small">${v.desc} · ${v.mins} min</div></div>
+          <div class="price">${money(v.price)}</div>
+        </button>`)}
+      </div>`;
+  }
+  if (ui.step === 2) {
+    const v = svc(s.serviceId), days = bookableDates();
+    if (!s.date || !days.includes(s.date) || !isOpen(s.date))
+      s.date = days.find(d => isOpen(d) && slotsFor(d, v.mins).some(x => x.free)) || days[0];
+    const sl = slotsFor(s.date, v.mins);
+    return html`
+      <button class="back" data-a="step" data-v="1">← Back</button>
+      ${steps}
+      <h2>${v.icon} ${v.name}: pick a time</h2>
+      <div class="strip">${days.map(d => { const dd = parseYmd(d), open = isOpen(d); return html`
+        <button class="day ${d===s.date?"on":""}" data-a="pick-date" data-v="${d}" ${flag(!open,"disabled")}>
+          <small>${DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><small>${open ? MON[dd.getMonth()] : "Closed"}</small>
+        </button>`; })}
+      </div>
+      <h3 class="muted small mt8">${fmtDay(s.date)}</h3>
+      ${sl.length ? html`<div class="slots">${sl.map(x => html`
+        <button class="slot ${s.time===x.time?"on":""}" data-a="pick-time" data-v="${x.time}" ${flag(!x.free,"disabled")}>${fmtTime(x.time)}</button>`)}</div>`
+        : html`<div class="empty">No times left this day. Try another date.</div>`}
+      <div class="mt16"><button class="btn primary block" data-a="step" data-v="3" ${flag(!s.time,"disabled")}>Continue</button></div>`;
+  }
+  if (ui.step === 3) {
+    const v = svc(s.serviceId);
+    return html`
+      <button class="back" data-a="step" data-v="2">← Back</button>
+      ${steps}
+      <h2>Your details</h2>
+      <div class="card stack">
+        <dl class="sum">
+          <dt>Session</dt><dd>${v.icon} ${v.name}</dd>
+          <dt>When</dt><dd>${fmtDay(s.date)} · ${fmtTime(s.time)}</dd>
+          <dt>Duration</dt><dd>${v.mins} min</dd>
+          <dt>Price</dt><dd>${money(v.price)}</dd>
+        </dl>
+      </div>
+      <div class="stack mt12">
+        <div><label for="f-name">Full name</label><input id="f-name" value="${s.name||""}" maxlength="${LIMITS.name}" placeholder="e.g. Karim Haddad" autocomplete="name" spellcheck="false"></div>
+        <div><label for="f-phone">WhatsApp number</label><input id="f-phone" value="${s.phone||""}" maxlength="20" placeholder="e.g. 70 123 456" inputmode="tel" autocomplete="tel"></div>
+        <div><label for="f-notes">Injury or goal (optional)</label><textarea id="f-notes" maxlength="${LIMITS.notes}" placeholder="e.g. Sprained right ankle 2 weeks ago, want to get back to basketball">${s.notes||""}</textarea></div>
+        <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" tabindex="-1" autocomplete="off"></div>
+        <button class="btn primary block" data-a="confirm">Confirm booking</button>
+        <div class="muted tiny center">You'll get a WhatsApp reminder before your session.</div>
+      </div>`;
+  }
+  const b = db.bookings.find(x => x.id === ui.last);
+  if (!b) { ui.step = 1; return renderClient(); }
+  const v = svc(b.serviceId);
+  const msg = `Hi Coach ${CONFIG.coachFirst}! I just booked a ${v.name} on ${fmtDay(b.date)} at ${fmtTime(b.time)}.\nName: ${b.clientName}${b.notes ? `\nNote: ${b.notes}` : ""}`;
+  return html`
+    <div class="card success stack">
+      <div class="big">✅</div>
+      <h2>You're booked!</h2>
+      <div class="muted">${v.icon} ${v.name}<br>${fmtDay(b.date)} at ${fmtTime(b.time)}</div>
+    </div>
+    <div class="stack mt12">
+      <button class="btn block" data-a="ics">📅 Add to my calendar</button>
+      <a class="btn wa block" target="_blank" rel="noopener noreferrer" href="${waLink(CONFIG.coachWhatsApp, msg)}">💬 Message the coach on WhatsApp</a>
+      <button class="btn block" data-a="again">Book another session</button>
+    </div>`;
+}
+
+/* ---------- coach lock screen ---------- */
+function renderLock(){
+  if (!hasCrypto) return html`<div class="card empty lock">🔒 The coach area needs a secure connection (HTTPS or localhost).</div>`;
+  const rec = pinRecord();
+  if (!rec) return html`
+    <div class="card stack lock">
+      <div class="big">🔐</div>
+      <h2 class="center">Create your coach PIN</h2>
+      <p class="muted small center">Clients using this page can't open the coach area without it.</p>
+      <div><label for="pin1">New PIN (4–8 digits)</label><input id="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+      <div><label for="pin2">Repeat PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+      <button class="btn primary block" data-a="set-pin">Save PIN</button>
+    </div>`;
+  const wait = rec.until > Date.now() ? Math.ceil((rec.until - Date.now()) / 1000) : 0;
+  return html`
+    <div class="card stack lock">
+      <div class="big">🔒</div>
+      <h2 class="center">Coach area</h2>
+      <div><label for="pin">Enter your PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" ${flag(wait>0,"disabled")}></div>
+      ${wait ? html`<div class="note">Too many wrong tries. Try again in ${wait < 120 ? wait + " seconds" : Math.ceil(wait/60) + " minutes"}.</div>` : ""}
+      <button class="btn primary block" data-a="unlock" ${flag(wait>0,"disabled")}>Unlock</button>
+    </div>`;
+}
+
+/* ---------- coach side ---------- */
+function renderCoach(){
+  const due = remindersDue().filter(b => !b.reminded).length;
+  const tabs = [["schedule","🗓️","Schedule"],["reminders","🔔","Reminders"],["insights","📊","Insights"],["settings","⚙️","Settings"]];
+  const views = {schedule:coachSchedule, reminders:coachReminders, insights:coachInsights, settings:coachSettings};
+  return html`${views[ui.tab]()}
+    <nav class="nav"><div class="in">${tabs.map(([k,i,l]) => html`
+      <button data-a="tab" data-v="${k}" class="${ui.tab===k?"on":""}"><span class="i">${i}</span>${l}
+        ${k==="reminders" && due ? html`<span class="badge">${due}</span>` : ""}</button>`)}
+    </div></nav>`;
+}
+
+function statusChip(b){
+  if (b.status === "attended") return html`<span class="chip ok">Attended</span>`;
+  if (b.status === "noshow") return html`<span class="chip bad">No-show</span>`;
+  if (b.status === "cancelled") return html`<span class="chip">Cancelled</span>`;
+  if (b.isNew) return html`<span class="chip acc">New</span>`;
+  return b.reminded ? html`<span class="chip ok">Reminded</span>` : html`<span class="chip warn">Not reminded</span>`;
+}
+
+function bookingCard(b){
+  const v = svc(b.serviceId), past = startOf(b) <= new Date();
+  let actions = "";
+  if (b.status === "confirmed") {
+    actions = past
+      ? html`<button class="btn sm" data-a="status" data-id="${b.id}" data-v="attended">✓ Attended</button>
+             <button class="btn sm" data-a="status" data-id="${b.id}" data-v="noshow">✗ No-show</button>`
+      : html`<a class="btn sm wa" target="_blank" rel="noopener noreferrer" data-a="remind" data-id="${b.id}" href="${waLink(b.clientPhone, reminderText(b))}">💬 Remind</a>
+             <button class="btn sm" data-a="status" data-id="${b.id}" data-v="cancelled">Cancel</button>`;
+  } else if (b.status !== "cancelled") {
+    actions = html`<button class="btn sm" data-a="status" data-id="${b.id}" data-v="confirmed">Undo</button>`;
+  }
+  const t = fmtTime(b.time);
+  return html`
+    <div class="card bk">
+      <div class="time">${t.slice(0,-3)}<small>${t.slice(-2)} · ${v.mins}m</small></div>
+      <div class="grow stack">
+        <div class="row between"><b>${b.clientName}</b>${statusChip(b)}</div>
+        <div class="muted small">${v.icon} ${v.name} · +${b.clientPhone}</div>
+        ${b.notes ? html`<div class="small">📝 ${b.notes}</div>` : ""}
+        ${actions ? html`<div class="row wrap">${actions}</div>` : ""}
+      </div>
+    </div>`;
+}
+
+function coachSchedule(){
+  const today = ymd(new Date());
+  const days = []; for (let i = -7; i < 21; i++) days.push(ymd(addDays(new Date(), i)));
+  if (!days.includes(ui.day)) ui.day = nextWorkDay();
+  const list = db.bookings.filter(b => b.date === ui.day).sort((a,b) => toMin(a.time) - toMin(b.time));
+  const active = list.filter(b => b.status !== "cancelled");
+  const todays = db.bookings.filter(b => b.date === today && b.status === "confirmed" && startOf(b) > new Date()).length;
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const due = remindersDue().filter(b => !b.reminded).length;
+  return html`
+    <div class="card stack">
+      <div class="row between"><div><b>${greet}, Coach ${CONFIG.coachFirst} 👋</b>
+        <div class="muted small">${todays ? `${todays} session${todays>1?"s":""} still ahead today` : "No more sessions today"}</div></div>
+        <div class="avatar sm">${CONFIG.initials}</div></div>
+      ${due ? html`<button class="btn primary block" data-a="tab" data-v="reminders">🔔 ${due} reminder${due>1?"s":""} to send</button>`
+            : html`<div class="note">✅ All upcoming clients have been reminded.</div>`}
+    </div>
+    <h2>Schedule</h2>
+    <div class="strip">${days.map(d => { const dd = parseYmd(d); const has = db.bookings.some(b => b.date === d && b.status !== "cancelled"); return html`
+      <button class="day ${d===ui.day?"on":""}" data-a="sched-day" data-v="${d}">
+        <small>${d===today ? "Today" : DOW[dd.getDay()]}</small><b>${dd.getDate()}</b><small>${MON[dd.getMonth()]}</small><span class="dot ${has?"has":""}"></span>
+      </button>`; })}
+    </div>
+    <div class="dayhead"><b>${fmtDay(ui.day)}</b>
+      <span class="muted small">${isOpen(ui.day) ? `${active.length} booked` : "Closed"}</span></div>
+    <div class="stack">${list.length ? list.map(bookingCard) : html`<div class="card empty">No bookings this day.</div>`}</div>
+    <div class="mt16"><button class="btn block" data-a="book-for-client">+ Book for a client</button></div>`;
+}
+
+function coachReminders(){
+  const list = remindersDue(), due = list.filter(b => !b.reminded), sent = list.filter(b => b.reminded);
+  const sample = due[0] || sent[0];
+  const item = b => { const v = svc(b.serviceId); return html`
+    <div class="card row between">
+      <div><b>${b.clientName}</b><div class="muted small">${v.icon} ${v.name} · ${whenWord(b.date)} ${fmtTime(b.time)}</div></div>
+      <a class="btn sm ${b.reminded ? "" : "wa"}" target="_blank" rel="noopener noreferrer" data-a="remind" data-id="${b.id}" href="${waLink(b.clientPhone, reminderText(b))}">${b.reminded ? "Resend" : "💬 Send"}</a>
+    </div>`; };
+  return html`
+    <h2>Reminders</h2>
+    <div class="note">Sessions in the next 48 hours. Tap <b>Send</b> to open WhatsApp with the reminder already written, then hit send.</div>
+    <h3 class="mt18">To send (${due.length})</h3>
+    <div class="stack">${due.length ? due.map(item) : html`<div class="card empty">🎉 You're all caught up.</div>`}</div>
+    ${sent.length ? html`<h3 class="mt18">Sent (${sent.length})</h3><div class="stack">${sent.map(item)}</div>` : ""}
+    ${sample ? html`<h3 class="mt18">What the client sees</h3><div class="preview">${reminderText(sample)}</div>` : ""}`;
+}
+
+function coachInsights(){
+  const now = new Date(), from = addDays(now, -30);
+  const past = db.bookings.filter(b => startOf(b) <= now && startOf(b) >= from && b.status !== "cancelled");
+  const att = past.filter(b => b.status === "attended"), ns = past.filter(b => b.status === "noshow");
+  const rate = (att.length + ns.length) ? Math.round(ns.length / (att.length + ns.length) * 100) : 0;
+  const revenue = att.reduce((s,b) => s + svc(b.serviceId).price, 0);
+  const lost = ns.reduce((s,b) => s + svc(b.serviceId).price, 0);
+  const next7 = []; for (let i = 0; i < 7; i++) { const d = ymd(addDays(now, i)); next7.push([d, db.bookings.filter(b => b.date === d && b.status !== "cancelled").length]); }
+  const max = Math.max(1, ...next7.map(x => x[1]));
+  const upcoming = remindersDue(), remPct = upcoming.length ? Math.round(upcoming.filter(b => b.reminded).length / upcoming.length * 100) : 100;
+  const top = SERVICES.map(v => [v, att.filter(b => b.serviceId === v.id).length]).sort((a,b) => b[1]-a[1])[0];
+  return html`
+    <h2>Last 30 days</h2>
+    <div class="tiles">
+      <div class="tile"><span class="muted small">Sessions done</span><b>${att.length}</b></div>
+      <div class="tile"><span class="muted small">Revenue</span><b>${money(revenue)}</b></div>
+      <div class="tile"><span class="muted small">No-show rate</span><b class="${rate>10?"badc":"good"}">${rate}%</b></div>
+      <div class="tile"><span class="muted small">Lost to no-shows</span><b class="badc">${money(lost)}</b></div>
+    </div>
+    <h2>Next 7 days</h2>
+    <div class="card"><div class="bars">${next7.map(([d,n]) => html`<div><span data-h="${Math.round(n/max*90)}"></span>${n}<br>${DOW[parseYmd(d).getDay()]}</div>`)}</div></div>
+    <div class="tiles mt12">
+      <div class="tile"><span class="muted small">Reminded (48h)</span><b>${remPct}%</b></div>
+      <div class="tile"><span class="muted small">Top service</span><b class="txt">${top[1] ? `${top[0].icon} ${top[0].name}` : "—"}</b></div>
+    </div>
+    ${lost ? html`<div class="note mt12">No-shows cost you ${money(lost)} this month. Sending every reminder is the easiest way to win that back.</div>` : ""}`;
+}
+
+function coachSettings(){
+  const opts = sel => Array.from({length:17}, (_,i) => i+6).map(h => html`<option value="${h}" ${flag(h===sel,"selected")}>${fmtTime(toTime(h*60))}</option>`);
+  return html`
+    <h2>Working hours</h2>
+    <div class="card stack">${[1,2,3,4,5,6,0].map(d => { const h = db.hours[d]; return html`
+      <div class="hrs">
+        <label class="tog"><input type="checkbox" data-c="open" data-d="${d}" ${flag(!!h,"checked")}>${DOW[d]}</label>
+        ${h ? html`<select data-c="start" data-d="${d}" aria-label="${DOWL[d]} opening time">${opts(h[0])}</select><select data-c="end" data-d="${d}" aria-label="${DOWL[d]} closing time">${opts(h[1])}</select>`
+            : html`<span class="muted small span2">Closed</span>`}
+      </div>`; })}
+    </div>
+    <h2>Days off</h2>
+    <div class="card stack">
+      <div class="row"><input type="date" id="block-date" min="${ymd(new Date())}" max="${ymd(addDays(new Date(), 365))}" aria-label="Day off"><button class="btn" data-a="block">Block</button></div>
+      <div class="row wrap">${db.blocked.length ? [...db.blocked].sort().map(d => html`<span class="pill">${fmtDay(d)}<button data-a="unblock" data-v="${d}" aria-label="Unblock">✕</button></span>`)
+        : html`<span class="muted small">No days blocked. Add holidays, games or travel days.</span>`}</div>
+    </div>
+    <h2>Reminder message</h2>
+    <div class="card stack">
+      <textarea id="tpl" data-c="tpl" maxlength="${LIMITS.template}" aria-label="Reminder message">${db.template}</textarea>
+      <div class="muted tiny">Fill-ins: {name} {service} {coach} {when} {day} {time}</div>
+    </div>
+    <h2>Security</h2>
+    <button class="btn block" data-a="lock">🔒 Lock coach area now</button>
+    <h2>Demo</h2>
+    <button class="btn block" data-a="reset">↺ Reset demo data</button>`;
+}
+
+/* ---------- events (every value from the page is re-validated) ---------- */
+function confirmBooking(){
+  captureForm();
+  const s = ui.sel, v = SERVICES.find(x => x.id === s.serviceId);
+  if (!v || !bookableDates().includes(s.date)) { ui.sel = {}; ui.step = 1; return toast("Please start your booking again"); }
+  const slot = slotsFor(s.date, v.mins).find(x => x.time === s.time);
+  if (!slot || !slot.free) { s.time = null; ui.step = 2; return toast("That time is no longer available. Pick another"); }
+  const name = clean(s.name, LIMITS.name), phone = normPhone(s.phone), notes = clean(s.notes, LIMITS.notes, true);
+  if (!RX.name.test(name)) return toast("Please enter your name using letters only");
+  if (!validPhone(phone)) return toast("Please enter a valid WhatsApp number");
+  if (s.hp) { ui.sel = {}; ui.step = 1; return toast("Thanks! Booking received"); } // bot filled the hidden field: pretend, store nothing
+  const mine = db.bookings.filter(b => b.clientPhone === phone && b.status === "confirmed" && startOf(b) > new Date());
+  if (mine.some(b => b.date === s.date)) return toast("You already have a session that day");
+  if (mine.length >= LIMITS.perPhoneUpcoming) return toast("You already have 4 upcoming sessions. Message the coach to book more");
+  if (db.bookings.length >= LIMITS.bookings) return toast("Online booking is full right now. Message the coach");
+  if (!rateOk()) return toast("Too many bookings from this device. Please try again later");
+  const b = {id:uid(), serviceId:v.id, date:s.date, time:slot.time, clientName:name, clientPhone:phone,
+             notes, status:"confirmed", reminded:false, isNew:true, createdAt:Date.now()};
+  db.bookings.push(b); save(); ui.last = b.id; ui.step = 4; ui.sel = {}; ui.day = b.date;
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
+  const a = el.dataset.a, v = el.dataset.v, s = ui.sel;
+  if (COACH_ACTIONS.has(a) && !ui.unlocked) { e.preventDefault(); return; }
+  switch (a) {
+    case "view":
+      if (v !== "client" && v !== "coach") return;
+      if (v === "client") ui.unlocked = false; // handing the device to a client locks the coach area
+      ui.view = v; break;
+    case "pick-svc": if (!SERVICES.some(x => x.id === v)) return; ui.sel = {serviceId:v}; ui.step = 2; break;
+    case "pick-date": if (!bookableDates().includes(v) || !isOpen(v)) return; s.date = v; s.time = null; break;
+    case "pick-time": if (!RX.time.test(v)) return; s.time = v; break;
+    case "step": { const n = Number(v); if (![1,2,3].includes(n)) return; if (n === 3 && !s.time) return; captureForm(); ui.step = n; break; }
+    case "again": ui.sel = {}; ui.step = 1; break;
+    case "confirm": confirmBooking(); break;
+    case "ics": downloadIcs(db.bookings.find(x => x.id === ui.last)); return;
+    case "set-pin": setPin(); return;
+    case "unlock": unlock(); return;
+    case "lock": ui.unlocked = false; toast("Coach area locked"); break;
+    case "tab": if (!TABS.includes(v)) return; ui.tab = v; break;
+    case "sched-day": if (!RX.date.test(v)) return; ui.day = v; break;
+    case "book-for-client": ui.view = "client"; ui.sel = {}; ui.step = 1; break;
+    case "remind": {
+      const b = db.bookings.find(x => x.id === el.dataset.id);
+      if (!b || !el.href.startsWith("https://wa.me/")) { e.preventDefault(); return; }
+      b.reminded = true; b.isNew = false; save();
+      setTimeout(() => { render(); toast("Reminder marked as sent"); }, 50);
+      return; // let the link open WhatsApp
+    }
+    case "status": {
+      const b = db.bookings.find(x => x.id === el.dataset.id);
+      if (!b || !STATUSES.includes(v)) return;
+      if (v === "cancelled" && !confirm(`Cancel ${b.clientName}'s session?`)) return;
+      b.status = v; b.isNew = false; save();
+      toast({attended:"Marked as attended", noshow:"Marked as no-show", cancelled:"Session cancelled. The slot is open again", confirmed:"Status reset"}[v]);
+      break;
+    }
+    case "block": {
+      const d = document.getElementById("block-date").value;
+      if (!RX.date.test(d)) return toast("Pick a date first");
+      if (d < ymd(new Date()) || d > ymd(addDays(new Date(), 365))) return toast("Pick a date within the next year");
+      if (db.blocked.length >= LIMITS.blocked) return toast("Too many blocked days");
+      if (!db.blocked.includes(d)) db.blocked.push(d); save(); toast("Day blocked"); break;
+    }
+    case "unblock": if (!RX.date.test(v)) return; db.blocked = db.blocked.filter(x => x !== v); save(); break;
+    case "reset":
+      if (!confirm("Reset all demo bookings and settings? Your PIN is kept.")) return;
+      db = defaults(); seed(); save(); ui.day = nextWorkDay(); toast("Demo data reset"); break;
+    default: return;
+  }
+  render();
+});
+
+document.addEventListener("change", e => {
+  const el = e.target, c = el.dataset && el.dataset.c; if (!c) return;
+  if (!ui.unlocked || ui.view !== "coach") return;
+  if (c === "tpl") {
+    const t = clean(el.value, LIMITS.template, true);
+    db.template = t || defaults().template; save(); toast(t ? "Reminder message saved" : "Message can't be empty. Restored the default");
+    if (!t) render();
+    return;
+  }
+  const d = Number(el.dataset.d); if (!Number.isInteger(d) || d < 0 || d > 6) return;
+  if (c === "open") db.hours[d] = el.checked ? [9,18] : null;
+  if (c === "start" || c === "end") {
+    const h = db.hours[d], val = Number(el.value);
+    if (!h || !Number.isInteger(val) || val < 6 || val > 22) return render();
+    h[c === "start" ? 0 : 1] = val;
+    if (h[0] >= h[1]) { toast("Closing time must be after opening time"); if (c === "start") h[1] = Math.min(22, h[0] + 1); else h[0] = Math.max(6, h[1] - 1); }
+  }
+  save(); render();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "pin") unlock();
+  else if (e.target.id === "pin2") setPin();
+});
+
+// auto-lock the coach area after inactivity
+let lastActive = Date.now();
+["click","keydown","touchstart","scroll"].forEach(t => document.addEventListener(t, () => { lastActive = Date.now(); }, {passive:true, capture:true}));
+setInterval(() => {
+  if (ui.unlocked && Date.now() - lastActive > LIMITS.idleLockMs) { ui.unlocked = false; render(); toast("Locked after 10 minutes of inactivity"); }
+  else if (ui.view === "coach" && !ui.unlocked && (pinRecord() || {}).until > 0) render(); // refresh lockout timer
+}, 15000);
+
+function captureForm(){
+  const n = document.getElementById("f-name"); if (!n) return;
+  ui.sel.name = clean(n.value, LIMITS.name);
+  ui.sel.phone = String(document.getElementById("f-phone").value).slice(0, 20);
+  ui.sel.notes = clean(document.getElementById("f-notes").value, LIMITS.notes, true);
+  ui.sel.hp = String(document.getElementById("f-web").value).length > 0;
+}
+
+const icsEsc = s => String(s).replace(/[\\;,]/g, m => "\\" + m).replace(/\r?\n/g, "\\n");
+function downloadIcs(b){
+  if (!b) return;
+  const v = svc(b.serviceId), st = startOf(b), en = new Date(st.getTime() + v.mins*60000);
+  const f = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const txt = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CoachBooking//EN","BEGIN:VEVENT",
+    `UID:${b.id}@coach-booking`,`DTSTAMP:${f(new Date())}`,`DTSTART:${f(st)}`,`DTEND:${f(en)}`,
+    `SUMMARY:${icsEsc(`${v.name} with ${CONFIG.coachName}`)}`,
+    "BEGIN:VALARM","TRIGGER:-PT2H","ACTION:DISPLAY","DESCRIPTION:Your session starts in 2 hours","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([txt], {type:"text/calendar"}));
+  const a = document.createElement("a"); a.href = url; a.download = "session.ics"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast("Calendar invite downloaded");
+}
+
+function nextWorkDay(){ for (let i = 0; i < 14; i++) { const d = ymd(addDays(new Date(), i)); if (isOpen(d)) return d; } return ymd(new Date()); }
+
+load(); ui.day = nextWorkDay(); render();
+})();
+</script>
+</body>
+</html>

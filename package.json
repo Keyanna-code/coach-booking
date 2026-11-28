@@ -1,0 +1,15 @@
+{
+  "name": "coach-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Booking and WhatsApp reminders for a sports rehab / athletic training coach. No third-party dependencies.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "setup": "node --disable-warning=ExperimentalWarning server/setup.js",
+    "seed": "node --disable-warning=ExperimentalWarning server/seed.js",
+    "test:security": "node server/security-test.js"
+  }
+}

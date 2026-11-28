@@ -1,0 +1,10 @@
+.env
+data/
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+
+# private, never published
+*.local.html
+.claude/
